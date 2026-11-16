@@ -13,8 +13,10 @@ import org.bukkit.entity.Player;
 public final class BedrockSupport {
 
     private static Boolean geyserAvailable;
+    private static Class<?> geyserApiClass;
     private static Method geyserIsBedrock;
     private static Boolean floodgateAvailable;
+    private static Class<?> floodgateApiClass;
     private static Method floodgateIsBedrock;
 
     private BedrockSupport() {
@@ -27,14 +29,14 @@ public final class BedrockSupport {
     public static boolean isBedrock(final UUID uuid) {
         if (initGeyser()) {
             try {
-                final Object api = geyserIsBedrock.getDeclaringClass().getMethod("api").invoke(null);
+                final Object api = geyserApiClass.getMethod("api").invoke(null);
                 return (Boolean) geyserIsBedrock.invoke(api, uuid);
             } catch (final Exception ignored) {
             }
         }
         if (initFloodgate()) {
             try {
-                final Object api = floodgateIsBedrock.getDeclaringClass().getMethod("getInstance").invoke(null);
+                final Object api = floodgateApiClass.getMethod("getInstance").invoke(null);
                 return (Boolean) floodgateIsBedrock.invoke(api, uuid);
             } catch (final Exception ignored) {
             }
@@ -51,8 +53,8 @@ public final class BedrockSupport {
     private static boolean initGeyser() {
         if (geyserAvailable != null) return geyserAvailable;
         try {
-            final Class<?> api = Class.forName("org.geysermc.geyser.api.GeyserApi");
-            geyserIsBedrock = api.getMethod("isBedrockPlayer", UUID.class);
+            geyserApiClass = Class.forName("org.geysermc.geyser.api.GeyserApi");
+            geyserIsBedrock = geyserApiClass.getMethod("isBedrockPlayer", UUID.class);
             geyserAvailable = true;
         } catch (final Throwable t) {
             geyserAvailable = false;
@@ -63,8 +65,8 @@ public final class BedrockSupport {
     private static boolean initFloodgate() {
         if (floodgateAvailable != null) return floodgateAvailable;
         try {
-            final Class<?> api = Class.forName("org.geysermc.floodgate.api.FloodgateApi");
-            floodgateIsBedrock = api.getMethod("isBedrockPlayer", UUID.class);
+            floodgateApiClass = Class.forName("org.geysermc.floodgate.api.FloodgateApi");
+            floodgateIsBedrock = floodgateApiClass.getMethod("isBedrockPlayer", UUID.class);
             floodgateAvailable = true;
         } catch (final Throwable t) {
             floodgateAvailable = false;
