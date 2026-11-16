@@ -130,7 +130,7 @@ public final class WorldEditSUIPlugin extends JavaPlugin {
         getServer().getOnlinePlayers().forEach(p -> userManager.createUser(p));
 
         pm.registerEvents(new PlayerJoinListener(this), this);
-        pm.registerEvents(new PlayerQuitListener(userManager), this);
+        pm.registerEvents(new PlayerQuitListener(this), this);
         pm.registerEvents(new WESelectionListener(this), this);
 
         final PluginCommand command = getCommand("worldeditsui");

@@ -45,10 +45,10 @@ public final class VoidFrameDrawer {
         clear(player);
         final World world = player.getWorld();
         final int y = player.getLocation().getBlockY();
-        final int x1 = Math.min(minimum.getX(), maximum.getX());
-        final int x2 = Math.max(minimum.getX(), maximum.getX());
-        final int z1 = Math.min(minimum.getZ(), maximum.getZ());
-        final int z2 = Math.max(minimum.getZ(), maximum.getZ());
+        final int x1 = (int) Math.floor(Math.min(minimum.getX(), maximum.getX()));
+        final int x2 = (int) Math.floor(Math.max(minimum.getX(), maximum.getX()));
+        final int z1 = (int) Math.floor(Math.min(minimum.getZ(), maximum.getZ()));
+        final int z2 = (int) Math.floor(Math.max(minimum.getZ(), maximum.getZ()));
         final List<Location> placed = new ArrayList<>();
         for (int x = x1; x <= x2; x++) {
             addVoid(world, placed, x, y, z1);

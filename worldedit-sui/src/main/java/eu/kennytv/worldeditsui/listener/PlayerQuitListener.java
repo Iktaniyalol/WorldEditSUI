@@ -18,6 +18,7 @@
 
 package eu.kennytv.worldeditsui.listener;
 
+import eu.kennytv.worldeditsui.WorldEditSUIPlugin;
 import eu.kennytv.worldeditsui.user.UserManager;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
