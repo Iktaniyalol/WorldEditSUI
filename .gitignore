@@ -91,5 +91,6 @@ $RECYCLE.BIN/
 *.msi
 *.msm
 *.msp
-*.lnkwesui-m2/
+*.lnk
+wesui-m2/
 ~/
