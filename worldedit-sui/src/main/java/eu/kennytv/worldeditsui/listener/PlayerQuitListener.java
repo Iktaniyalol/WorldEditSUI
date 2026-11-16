@@ -26,13 +26,16 @@ import org.bukkit.event.player.PlayerQuitEvent;
 public final class PlayerQuitListener implements Listener {
 
     private final UserManager userManager;
+    private final WorldEditSUIPlugin plugin;
 
-    public PlayerQuitListener(final UserManager userManager) {
-        this.userManager = userManager;
+    public PlayerQuitListener(final WorldEditSUIPlugin plugin) {
+        this.plugin = plugin;
+        this.userManager = plugin.getUserManager();
     }
 
     @EventHandler
     public void playerQuit(final PlayerQuitEvent event) {
         userManager.deleteUser(event.getPlayer());
+        plugin.getVoidFrameDrawer().clear(event.getPlayer());
     }
 }
