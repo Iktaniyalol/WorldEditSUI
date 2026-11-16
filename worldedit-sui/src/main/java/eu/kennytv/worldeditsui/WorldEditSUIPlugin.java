@@ -119,6 +119,10 @@ public final class WorldEditSUIPlugin extends JavaPlugin {
         drawManager = new DrawManager(this);
         voidFrameDrawer = new VoidFrameDrawer(this);
 
+        if (settings.isVoidForBedrock() && BedrockSupport.detectorName() == null) {
+            getLogger().warning("bedrock-void-frame is enabled, but neither Geyser nor Floodgate was found. Bedrock players are only detected by their Floodgate UUID, so particles may still be sent to them.");
+        }
+
         final PluginManager pm = getServer().getPluginManager();
         worldEditPlugin = ((WorldEditPlugin) pm.getPlugin("WorldEdit"));
         worldGuardEnabled = pm.isPluginEnabled("WorldGuard");
@@ -170,6 +174,14 @@ public final class WorldEditSUIPlugin extends JavaPlugin {
             return new CancellableScheduledTask(getServer().getGlobalRegionScheduler().runAtFixedRate(this, task -> runnable.run(), delay, period));
         } else {
             return new CancellableBukkitTask(getServer().getScheduler().runTaskTimer(this, runnable, delay, period));
+        }
+    }
+
+    public void runSync(final Player player, final Runnable runnable) {
+        if (FOLIA) {
+            player.getScheduler().run(this, task -> runnable.run(), null);
+        } else {
+            getServer().getScheduler().runTask(this, runnable);
         }
     }
 
@@ -372,6 +384,9 @@ public final class WorldEditSUIPlugin extends JavaPlugin {
                     if (sender.hasViewers()) {
                         positions.play(player.getWorld(), sender);
                     }
+                    if (settings.isVoidForBedrock() && BedrockSupport.isBedrock(player)) {
+                        updateVoidFrame(player, region);
+                    }
                     return;
                 }
             } else {
@@ -391,10 +406,15 @@ public final class WorldEditSUIPlugin extends JavaPlugin {
         drawManager.getDrawer(selectionType).draw(player, region, drawedType);
 
         if (settings.isVoidForBedrock() && BedrockSupport.isBedrock(player)) {
-            try {
-                voidFrameDrawer.update(player, regionHelper.getMinimumPoint(region), regionHelper.getMaximumPoint(region));
-            } catch (final Exception ignored) {
-            }
+            updateVoidFrame(player, region);
+        }
+    }
+
+    private void updateVoidFrame(final Player player, final Region region) {
+        try {
+            voidFrameDrawer.update(player, regionHelper.getMinimumPoint(region), regionHelper.getMaximumPoint(region));
+        } catch (final Exception e) {
+            getLogger().warning("Failed to update the bedrock void frame for " + player.getName() + ": " + e);
         }
     }
 

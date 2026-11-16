@@ -39,7 +39,13 @@ public final class BedrockSupport {
             } catch (final Exception ignored) {
             }
         }
-        return false;
+        return uuid.version() == 0;
+    }
+
+    public static String detectorName() {
+        if (initGeyser()) return "Geyser";
+        if (initFloodgate()) return "Floodgate";
+        return null;
     }
 
     private static boolean initGeyser() {

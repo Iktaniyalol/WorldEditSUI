@@ -3,7 +3,7 @@ version: ${project.version}
 main: eu.kennytv.worldeditsui.WorldEditSUIPlugin
 authors: [ kennytv ]
 depend: [ WorldEdit ]
-softdepend: [ WorldGuard ]
+softdepend: [ WorldGuard, Geyser-Spigot, floodgate ]
 website: https://hangar.papermc.io/kennytv/WorldEditSUI
 api-version: 1.13
 folia-supported: true

@@ -42,7 +42,11 @@ public final class ParticleHelper {
                                        final Player origin, final Vector3D minimum, final Vector3D maximum) {
         // Collect viewers of a draw batch once; filter out players out-of-range.
         final int radiusSquared = particle.radiusSquared();
+        final boolean voidFrame = settings.isVoidForBedrock() && BedrockSupport.isBedrock(origin);
         if (othersParticle == null) {
+            if (voidFrame) {
+                return ParticleSender.EMPTY;
+            }
             final Location location = origin.getLocation();
             if (!isNear(location, radiusSquared, minimum, maximum)) {
                 return ParticleSender.EMPTY;
@@ -63,6 +67,9 @@ public final class ParticleHelper {
             }
 
             final boolean originalPlayer = player.getUniqueId().equals(origin.getUniqueId());
+            if (originalPlayer && voidFrame) {
+                continue;
+            }
             if (!originalPlayer && !canSeeOtherParticles(player)) {
                 continue;
             }
