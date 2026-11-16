@@ -41,9 +41,11 @@ import eu.kennytv.worldeditsui.compat.we6.RegionHelper6;
 import eu.kennytv.worldeditsui.compat.we7.ProtectedRegionHelper7;
 import eu.kennytv.worldeditsui.compat.we7.RegionHelper7;
 import eu.kennytv.worldeditsui.drawer.DrawManager;
+import eu.kennytv.worldeditsui.drawer.VoidFrameDrawer;
 import eu.kennytv.worldeditsui.drawer.base.DrawedType;
 import eu.kennytv.worldeditsui.listener.PlayerJoinListener;
 import eu.kennytv.worldeditsui.listener.PlayerQuitListener;
+import eu.kennytv.worldeditsui.util.BedrockSupport;
 import eu.kennytv.worldeditsui.listener.WESelectionListener;
 import eu.kennytv.worldeditsui.user.SelectionCache;
 import eu.kennytv.worldeditsui.user.User;
@@ -78,6 +80,7 @@ public final class WorldEditSUIPlugin extends JavaPlugin {
     private ParticleHelper particleHelper;
     private UserManager userManager;
     private Settings settings;
+    private VoidFrameDrawer voidFrameDrawer;
     private DrawManager drawManager;
     private WorldEditPlugin worldEditPlugin;
     private Version version;
@@ -114,6 +117,7 @@ public final class WorldEditSUIPlugin extends JavaPlugin {
         particleHelper = new ParticleHelper(settings);
         userManager = new UserManager(settings);
         drawManager = new DrawManager(this);
+        voidFrameDrawer = new VoidFrameDrawer(this);
 
         final PluginManager pm = getServer().getPluginManager();
         worldEditPlugin = ((WorldEditPlugin) pm.getPlugin("WorldEdit"));
@@ -126,7 +130,7 @@ public final class WorldEditSUIPlugin extends JavaPlugin {
         getServer().getOnlinePlayers().forEach(p -> userManager.createUser(p));
 
         pm.registerEvents(new PlayerJoinListener(this), this);
-        pm.registerEvents(new PlayerQuitListener(userManager), this);
+        pm.registerEvents(new PlayerQuitListener(this), this);
         pm.registerEvents(new WESelectionListener(this), this);
 
         final PluginCommand command = getCommand("worldeditsui");
@@ -144,8 +148,13 @@ public final class WorldEditSUIPlugin extends JavaPlugin {
     public void onDisable() {
         if (settings == null) return; // if instantly disabled
 
+        voidFrameDrawer.clearAll();
         settings.saveData();
         getServer().getOnlinePlayers().forEach(player -> userManager.deleteUser(player));
+    }
+
+    public VoidFrameDrawer getVoidFrameDrawer() {
+        return voidFrameDrawer;
     }
 
     public Cancellable runRepeatedAsync(final Runnable runnable, final long delay, final long period) {
@@ -274,6 +283,7 @@ public final class WorldEditSUIPlugin extends JavaPlugin {
             || settings.isExpiryEnabled() && user.getExpireTimestamp() == 0
             || settings.getPermission() != null && !player.hasPermission(settings.getPermission())
             || settings.getMaxPing() != 0 && player.spigot().getPing() > settings.getMaxPing()) {
+            voidFrameDrawer.clear(player);
             return;
         }
 
@@ -286,6 +296,7 @@ public final class WorldEditSUIPlugin extends JavaPlugin {
         // Don't create sessions for players that have never used WorldEdit
         final LocalSession session = worldEditPlugin.getWorldEdit().getSessionManager().getIfPresent(worldEditPlugin.wrapPlayer(player));
         if (session == null) {
+            voidFrameDrawer.clear(player);
             return;
         }
 
@@ -327,6 +338,7 @@ public final class WorldEditSUIPlugin extends JavaPlugin {
             if (settings.cacheLocations()) {
                 user.clearCache(DrawedType.SELECTED);
             }
+            voidFrameDrawer.clear(player);
             return;
         }
 
@@ -341,6 +353,7 @@ public final class WorldEditSUIPlugin extends JavaPlugin {
             if (settings.cacheLocations()) {
                 user.clearCache(DrawedType.SELECTED);
             }
+            voidFrameDrawer.clear(player);
         }
     }
 
@@ -376,6 +389,13 @@ public final class WorldEditSUIPlugin extends JavaPlugin {
 
         // Current selection
         drawManager.getDrawer(selectionType).draw(player, region, drawedType);
+
+        if (settings.isVoidForBedrock() && BedrockSupport.isBedrock(player)) {
+            try {
+                voidFrameDrawer.update(player, regionHelper.getMinimumPoint(region), regionHelper.getMaximumPoint(region));
+            } catch (final Exception ignored) {
+            }
+        }
     }
 
     /**
