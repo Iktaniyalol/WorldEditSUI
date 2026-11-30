@@ -88,8 +88,8 @@ show-selection-by-default: true
 # If set to false, players will have to use '/wesui toggleclipboard' first to be able to see the particles.
 show-clipboard-by-default: false
 
-# Draws a structure void frame around selections for Bedrock players (visible as a red grid on Bedrock clients).
-bedrock-void-frame: true
+# Draws floating text markers around selections for Bedrock players (invisible to Java clients).
+bedrock-markers: true
 
 # Saves toggles to a file, so that they stay changed after player quits and server restarts.
 # This also includes the clipboard toggle.

@@ -63,7 +63,7 @@ public final class Settings {
     private boolean persistentToggles;
     private boolean showByDefault;
     private boolean showClipboardByDefault;
-    private boolean voidForBedrock;
+    private boolean bedrockMarkers;
     private ParticleData particle;
     private ParticleData clipboardParticle;
     private ParticleData othersParticle;
@@ -160,7 +160,7 @@ public final class Settings {
         persistentToggles = config.getBoolean("persistent-toggles");
         showByDefault = config.getBoolean("show-selection-by-default", true);
         showClipboardByDefault = config.getBoolean("show-clipboard-by-default");
-        voidForBedrock = config.getBoolean("bedrock-void-frame", true);
+        bedrockMarkers = config.getBoolean("bedrock-markers", config.getBoolean("bedrock-void-frame", true));
 
         expiryEnabled = config.getBoolean("particle-expiry.enabled", false);
         if (expiryEnabled) {
@@ -366,8 +366,8 @@ public final class Settings {
         return showByDefault;
     }
 
-    public boolean isVoidForBedrock() {
-        return voidForBedrock;
+    public boolean isBedrockMarkers() {
+        return bedrockMarkers;
     }
 
     public boolean showClipboardByDefault() {

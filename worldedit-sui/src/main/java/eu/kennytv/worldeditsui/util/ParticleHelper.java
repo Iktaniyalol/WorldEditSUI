@@ -42,7 +42,7 @@ public final class ParticleHelper {
                                        final Player origin, final Vector3D minimum, final Vector3D maximum) {
         // Collect viewers of a draw batch once; filter out players out-of-range.
         final int radiusSquared = particle.radiusSquared();
-        final boolean voidFrame = settings.isVoidForBedrock() && BedrockSupport.isBedrock(origin);
+        final boolean voidFrame = settings.isBedrockMarkers() && BedrockSupport.isBedrock(origin);
         if (othersParticle == null) {
             if (voidFrame) {
                 return ParticleSender.EMPTY;

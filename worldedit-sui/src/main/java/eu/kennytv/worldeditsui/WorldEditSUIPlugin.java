@@ -41,7 +41,7 @@ import eu.kennytv.worldeditsui.compat.we6.RegionHelper6;
 import eu.kennytv.worldeditsui.compat.we7.ProtectedRegionHelper7;
 import eu.kennytv.worldeditsui.compat.we7.RegionHelper7;
 import eu.kennytv.worldeditsui.drawer.DrawManager;
-import eu.kennytv.worldeditsui.drawer.VoidFrameDrawer;
+import eu.kennytv.worldeditsui.drawer.TextFrameDrawer;
 import eu.kennytv.worldeditsui.drawer.base.DrawedType;
 import eu.kennytv.worldeditsui.listener.PlayerJoinListener;
 import eu.kennytv.worldeditsui.listener.PlayerQuitListener;
@@ -80,7 +80,7 @@ public final class WorldEditSUIPlugin extends JavaPlugin {
     private ParticleHelper particleHelper;
     private UserManager userManager;
     private Settings settings;
-    private VoidFrameDrawer voidFrameDrawer;
+    private TextFrameDrawer textFrameDrawer;
     private DrawManager drawManager;
     private WorldEditPlugin worldEditPlugin;
     private Version version;
@@ -117,10 +117,10 @@ public final class WorldEditSUIPlugin extends JavaPlugin {
         particleHelper = new ParticleHelper(settings);
         userManager = new UserManager(settings);
         drawManager = new DrawManager(this);
-        voidFrameDrawer = new VoidFrameDrawer(this);
+        textFrameDrawer = new TextFrameDrawer(this);
 
-        if (settings.isVoidForBedrock() && BedrockSupport.detectorName() == null) {
-            getLogger().warning("bedrock-void-frame is enabled, but neither Geyser nor Floodgate was found. Bedrock players are only detected by their Floodgate UUID, so particles may still be sent to them.");
+        if (settings.isBedrockMarkers() && BedrockSupport.detectorName() == null) {
+            getLogger().warning("bedrock-markers is enabled, but neither Geyser nor Floodgate was found. Bedrock players are only detected by their Floodgate UUID, so particles may still be sent to them.");
         }
 
         final PluginManager pm = getServer().getPluginManager();
@@ -152,13 +152,13 @@ public final class WorldEditSUIPlugin extends JavaPlugin {
     public void onDisable() {
         if (settings == null) return; // if instantly disabled
 
-        voidFrameDrawer.clearAll();
+        textFrameDrawer.clearAll();
         settings.saveData();
         getServer().getOnlinePlayers().forEach(player -> userManager.deleteUser(player));
     }
 
-    public VoidFrameDrawer getVoidFrameDrawer() {
-        return voidFrameDrawer;
+    public TextFrameDrawer getTextFrameDrawer() {
+        return textFrameDrawer;
     }
 
     public Cancellable runRepeatedAsync(final Runnable runnable, final long delay, final long period) {
@@ -295,7 +295,7 @@ public final class WorldEditSUIPlugin extends JavaPlugin {
             || settings.isExpiryEnabled() && user.getExpireTimestamp() == 0
             || settings.getPermission() != null && !player.hasPermission(settings.getPermission())
             || settings.getMaxPing() != 0 && player.spigot().getPing() > settings.getMaxPing()) {
-            voidFrameDrawer.clear(player);
+            textFrameDrawer.clear(player);
             return;
         }
 
@@ -308,7 +308,7 @@ public final class WorldEditSUIPlugin extends JavaPlugin {
         // Don't create sessions for players that have never used WorldEdit
         final LocalSession session = worldEditPlugin.getWorldEdit().getSessionManager().getIfPresent(worldEditPlugin.wrapPlayer(player));
         if (session == null) {
-            voidFrameDrawer.clear(player);
+            textFrameDrawer.clear(player);
             return;
         }
 
@@ -350,7 +350,7 @@ public final class WorldEditSUIPlugin extends JavaPlugin {
             if (settings.cacheLocations()) {
                 user.clearCache(DrawedType.SELECTED);
             }
-            voidFrameDrawer.clear(player);
+            textFrameDrawer.clear(player);
             return;
         }
 
@@ -365,7 +365,7 @@ public final class WorldEditSUIPlugin extends JavaPlugin {
             if (settings.cacheLocations()) {
                 user.clearCache(DrawedType.SELECTED);
             }
-            voidFrameDrawer.clear(player);
+            textFrameDrawer.clear(player);
         }
     }
 
@@ -384,8 +384,8 @@ public final class WorldEditSUIPlugin extends JavaPlugin {
                     if (sender.hasViewers()) {
                         positions.play(player.getWorld(), sender);
                     }
-                    if (settings.isVoidForBedrock() && BedrockSupport.isBedrock(player)) {
-                        updateVoidFrame(player, region);
+                    if (settings.isBedrockMarkers() && BedrockSupport.isBedrock(player)) {
+                        updateTextFrame(player, region);
                     }
                     return;
                 }
@@ -405,14 +405,14 @@ public final class WorldEditSUIPlugin extends JavaPlugin {
         // Current selection
         drawManager.getDrawer(selectionType).draw(player, region, drawedType);
 
-        if (settings.isVoidForBedrock() && BedrockSupport.isBedrock(player)) {
-            updateVoidFrame(player, region);
+        if (settings.isBedrockMarkers() && BedrockSupport.isBedrock(player)) {
+            updateTextFrame(player, region);
         }
     }
 
-    private void updateVoidFrame(final Player player, final Region region) {
+    private void updateTextFrame(final Player player, final Region region) {
         try {
-            voidFrameDrawer.update(player, regionHelper.getMinimumPoint(region), regionHelper.getMaximumPoint(region));
+            textFrameDrawer.update(player, regionHelper.getMinimumPoint(region), regionHelper.getMaximumPoint(region));
         } catch (final Exception e) {
             getLogger().warning("Failed to update the bedrock void frame for " + player.getName() + ": " + e);
         }

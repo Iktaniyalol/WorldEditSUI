@@ -37,6 +37,6 @@ public final class PlayerQuitListener implements Listener {
     @EventHandler
     public void playerQuit(final PlayerQuitEvent event) {
         userManager.deleteUser(event.getPlayer());
-        plugin.getVoidFrameDrawer().clear(event.getPlayer());
+        plugin.getTextFrameDrawer().clear(event.getPlayer());
     }
 }
